@@ -1,0 +1,16 @@
+- hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Create backup directory
+      file: {path: backups, state: directory}
+    - name: Collect running configuration
+      command: "vtysh -N {{ item }} -c 'show running-config'"
+      loop: [hq, branch, cloud]
+      register: configs
+      changed_when: false
+    - name: Save configuration
+      copy:
+        content: "{{ item.stdout }}"
+        dest: "backups/{{ item.item }}.conf"
+      loop: "{{ configs.results }}"
