@@ -1,11 +1,21 @@
-# Multi-site routing lab
+# Multi-Site Enterprise Network
 
-Reconstructed portfolio lab; not original employer or university code. Use a disposable Ubuntu ARM64 VM on Apple Silicon.
+Reconstructed educational portfolio project; not original employer or university code.
 
-Topology: branch -- OSPF -- HQ -- eBGP -- cloud.
+## Architecture
 
-## Setup
-```sh
+```mermaid
+flowchart LR
+ B[Branch FRR] <-->|OSPF area 0 / 10.0.12.0-30| H[HQ FRR AS65001]
+ H <-->|eBGP / 10.0.13.0-30| C[Cloud FRR AS65002]
+ A[Ansible localhost] -. configuration backups .-> H
+ A -.-> B
+ A -.-> C
+```
+
+## Quick start
+
+```bash
 sudo apt update
 sudo apt install -y frr ansible iproute2 iputils-ping
 sudo bash lab.sh
@@ -16,4 +26,14 @@ sudo ansible-playbook -i localhost, backup.yml
 sudo bash cleanup.sh
 ```
 
-Routing and backup baseline; VLAN segmentation and EVE-NG appliance topology are not implemented. Runtime validation pending. Do not run on production hosts.
+## Engineering documentation
+
+- [Architecture](docs/architecture.md)
+- [Detailed deployment guide](docs/deployment.md)
+- [Validation and troubleshooting](docs/validation.md)
+
+## Implementation status
+
+Routing and backup baseline; VLAN segmentation and EVE-NG appliances pending. Runtime unverified.
+
+Use only authorized lab environments. No production or measured performance claims.
